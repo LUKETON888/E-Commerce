@@ -1,0 +1,11 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Edit Category — ShopCloud{% endblock %}
+{% block dashboard_content %}
+<h1 class="h3 fw-bold mb-4">Edit Category: {{ category.name }}</h1>
+<div class="card border-0 shadow-sm"><div class="card-body">
+    <form method="post">{% csrf_token %}{{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a href="{% url 'dashboard:categories' %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div></div>
+{% endblock %}

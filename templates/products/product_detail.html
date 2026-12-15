@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ product.name }} — ShopCloud{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'products:home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="card border-0 shadow-sm mb-5">
+        <div class="card-body p-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-5">
+                    <div class="rounded bg-light d-flex align-items-center justify-content-center overflow-hidden" style="min-height: 360px;">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid rounded">
+                        {% else %}
+                            <div class="text-center text-muted p-5">
+                                <i class="bi bi-box-seam display-1 d-block mb-2"></i>
+                                <span>{{ product.category.name }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-7">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge bg-primary-subtle text-primary">{{ product.category.name }}</span>
+                        <span class="small text-muted">SKU: {{ product.sku }}</span>
+                    </div>
+                    <h1 class="h2 fw-bold mb-2">{{ product.name }}</h1>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="text-warning fw-semibold"><i class="bi bi-star-fill"></i> {{ product.rating }} / 5.0</span>
+                        <span class="text-muted small">({{ product.review_count }} reviews)</span>
+                    </div>
+                    <div class="fs-2 fw-bold text-primary mb-3">₹{{ product.price|intcomma }}</div>
+                    <p class="text-muted mb-4">{{ product.description|linebreaks }}</p>
+
+                    <div class="mb-4">
+                        {% if product.in_stock %}
+                            <span class="badge bg-success-subtle text-success px-3 py-2">
+                                <i class="bi bi-check-circle me-1"></i>In Stock ({{ product.stock }} available)
+                            </span>
+                        {% else %}
+                            <span class="badge bg-danger-subtle text-danger px-3 py-2">
+                                <i class="bi bi-x-circle me-1"></i>Currently Out of Stock
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <form method="post" action="{% url 'cart:add' product.pk %}" class="row g-2 align-items-center">
+                        {% csrf_token %}
+                        <div class="col-auto">
+                            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock|default:1 }}" class="form-control" style="width: 90px;" {% if not product.in_stock %}disabled{% endif %}>
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary btn-lg px-4" {% if not product.in_stock %}disabled{% endif %}>
+                                <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if related_products %}
+    <section>
+        <h3 class="h5 fw-bold mb-3">Related Products</h3>
+        <div class="row g-4">
+            {% for product in related_products %}
+                {% include "includes/product_card.html" %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

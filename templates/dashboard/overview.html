@@ -1,0 +1,82 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% load humanize %}
+{% block title %}Admin Dashboard — ShopCloud{% endblock %}
+
+{% block dashboard_content %}
+<h1 class="h3 fw-bold mb-4">Store Overview</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card p-3 shadow-sm">
+            <div class="small text-muted">Total Revenue</div>
+            <div class="fs-3 fw-bold text-primary">₹{{ total_revenue|intcomma }}</div>
+            <div class="small text-success">Confirmed: ₹{{ confirmed_revenue|intcomma }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card p-3 shadow-sm">
+            <div class="small text-muted">Total Orders</div>
+            <div class="fs-3 fw-bold">{{ total_orders }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card p-3 shadow-sm">
+            <div class="small text-muted">Customers</div>
+            <div class="fs-3 fw-bold">{{ total_customers }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card p-3 shadow-sm">
+            <div class="small text-muted">Products</div>
+            <div class="fs-3 fw-bold">{{ total_products }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                <span>Recent Orders</span>
+                <a href="{% url 'dashboard:orders' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Order #</th><th>Customer</th><th>Status</th><th>Total</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td class="fw-semibold">{{ order.order_number }}</td>
+                            <td class="small">{{ order.user.username }}</td>
+                            <td><span class="badge bg-primary-subtle text-primary">{{ order.get_status_display }}</span></td>
+                            <td>₹{{ order.total_amount|intcomma }}</td>
+                            <td class="text-end"><a href="{% url 'dashboard:order_detail' order.order_number %}" class="btn btn-sm btn-outline-secondary">Manage</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No orders yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Low Stock Alerts (≤ 5)</div>
+            <ul class="list-group list-group-flush">
+                {% for prod in low_stock_products %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span class="small fw-semibold">{{ prod.name }}</span>
+                    <span class="badge bg-danger">{{ prod.stock }} left</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted small">All active products are well stocked.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Payment — Order {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h1 class="h4 fw-bold mb-0">Sandbox Payment</h1>
+                        <span class="badge bg-info text-dark">{{ payment.get_provider_display }}</span>
+                    </div>
+                    <p class="small text-muted">
+                        Order: <strong>{{ order.order_number }}</strong><br>
+                        Amount Due: <strong class="text-primary fs-5">₹{{ payment.amount|intcomma }}</strong>
+                    </p>
+                    <div class="alert alert-light border small">
+                        <i class="bi bi-shield-lock text-success me-1"></i>
+                        <strong>Security Notice:</strong> Sandbox/Test mode only. No card numbers or CVV are collected or stored on this server.
+                    </div>
+                    <form method="post" class="d-grid gap-2">
+                        {% csrf_token %}
+                        <button type="submit" name="action" value="approve" class="btn btn-success btn-lg">
+                            <i class="bi bi-check2-circle me-1"></i>Confirm & Complete Test Payment
+                        </button>
+                        <button type="submit" name="action" value="fail" class="btn btn-outline-danger">
+                            Simulate Payment Failure
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

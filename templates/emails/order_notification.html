@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; color: #1e293b;">
+    <h2>ShopCloud Order Update: {{ order.order_number }}</h2>
+    <p>Hello {{ order.shipping_full_name }},</p>
+    <p>{{ message }}</p>
+    <p><strong>Status:</strong> {{ order.get_status_display }}<br>
+       <strong>Total:</strong> ₹{{ order.total_amount }}</p>
+    <p>Thank you for shopping with ShopCloud!</p>
+</body>
+</html>

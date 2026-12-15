@@ -1,0 +1,33 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}{{ title }} — ShopCloud{% endblock %}
+
+{% block dashboard_content %}
+<h1 class="h3 fw-bold mb-4">{{ title }}</h1>
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-3">
+                {% for field in form %}
+                <div class="col-md-6">
+                    {% if field.field.widget.input_type == "checkbox" %}
+                        <div class="form-check mt-4">
+                            <input type="checkbox" name="{{ field.html_name }}" class="form-check-input" {% if field.value %}checked{% endif %}>
+                            <label class="form-check-label fw-semibold">{{ field.label }}</label>
+                        </div>
+                    {% else %}
+                        <label class="form-label small fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                    {% endif %}
+                    {% for err in field.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save Product</button>
+                <a href="{% url 'dashboard:products' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

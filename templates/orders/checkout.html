@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Checkout — ShopCloud{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="h3 fw-bold mb-4">Checkout</h1>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3">Shipping & Payment</h2>
+                    <form method="post">
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Saved Address</label>
+                            {{ form.saved_address }}
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Full Name</label>
+                                <input type="text" name="shipping_full_name" value="{{ form.shipping_full_name.value|default:'' }}" class="form-control">
+                                {% for e in form.shipping_full_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Phone</label>
+                                <input type="text" name="shipping_phone" value="{{ form.shipping_phone.value|default:'' }}" class="form-control">
+                                {% for e in form.shipping_phone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Address Line 1</label>
+                                <input type="text" name="shipping_address_line1" value="{{ form.shipping_address_line1.value|default:'' }}" class="form-control">
+                                {% for e in form.shipping_address_line1.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Address Line 2 (Optional)</label>
+                                <input type="text" name="shipping_address_line2" value="{{ form.shipping_address_line2.value|default:'' }}" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">City</label>
+                                <input type="text" name="shipping_city" value="{{ form.shipping_city.value|default:'' }}" class="form-control">
+                                {% for e in form.shipping_city.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">State</label>
+                                <input type="text" name="shipping_state" value="{{ form.shipping_state.value|default:'' }}" class="form-control">
+                                {% for e in form.shipping_state.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Postal Code</label>
+                                <input type="text" name="shipping_postal_code" value="{{ form.shipping_postal_code.value|default:'' }}" class="form-control">
+                                {% for e in form.shipping_postal_code.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Country</label>
+                                <input type="text" name="shipping_country" value="{{ form.shipping_country.value|default:'India' }}" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Payment Method (Sandbox/Test)</label>
+                                <select name="payment_provider" class="form-select">
+                                    {% for val, label in form.fields.payment_provider.choices %}
+                                        <option value="{{ val }}" {% if form.payment_provider.value == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Order Notes (Optional)</label>
+                                <textarea name="notes" rows="2" class="form-control">{{ form.notes.value|default:'' }}</textarea>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-4">
+                            Place Order & Continue to Payment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3">Order Summary</h2>
+                    <ul class="list-group list-group-flush mb-3">
+                        {% for item in items %}
+                        <li class="list-group-item px-0 d-flex justify-content-between">
+                            <div>
+                                <div class="fw-semibold">{{ item.product.name }}</div>
+                                <small class="text-muted">Qty: {{ item.quantity }} × ₹{{ item.product.price|intcomma }}</small>
+                            </div>
+                            <span class="fw-semibold">₹{{ item.line_total|intcomma }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Subtotal</span>
+                        <span>₹{{ cart.subtotal|intcomma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Shipping</span>
+                        <span>{% if cart.shipping_cost == 0 %}Free{% else %}₹{{ cart.shipping_cost|intcomma }}{% endif %}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fw-bold fs-5">
+                        <span>Total</span>
+                        <span class="text-primary">₹{{ cart.total|intcomma }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

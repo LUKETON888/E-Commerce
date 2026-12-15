@@ -1,0 +1,18 @@
+[Unit]
+Description=ShopCloud Django Gunicorn Daemon
+After=network.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/var/www/shopcloud
+EnvironmentFile=/var/www/shopcloud/.env
+ExecStart=/var/www/shopcloud/.venv/bin/gunicorn \
+          --access-logfile - \
+          --workers 3 \
+          --bind unix:/run/gunicorn.sock \
+          config.wsgi:application
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

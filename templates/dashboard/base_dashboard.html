@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid px-4">
+    <div class="row g-4">
+        <aside class="col-lg-2">
+            <div class="card border-0 shadow-sm">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'dashboard:overview' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'overview' %}active{% endif %}">
+                        <i class="bi bi-speedometer2 me-2"></i>Overview
+                    </a>
+                    <a href="{% url 'dashboard:orders' %}" class="list-group-item list-group-item-action {% if 'order' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="bi bi-receipt me-2"></i>Orders
+                    </a>
+                    <a href="{% url 'dashboard:products' %}" class="list-group-item list-group-item-action {% if 'product' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="bi bi-box-seam me-2"></i>Products & Stock
+                    </a>
+                    <a href="{% url 'dashboard:categories' %}" class="list-group-item list-group-item-action {% if 'categor' in request.resolver_match.url_name %}active{% endif %}">
+                        <i class="bi bi-tags me-2"></i>Categories
+                    </a>
+                    <a href="{% url 'dashboard:customers' %}" class="list-group-item list-group-item-action {% if request.resolver_match.url_name == 'customers' %}active{% endif %}">
+                        <i class="bi bi-people me-2"></i>Customers
+                    </a>
+                </div>
+            </div>
+        </aside>
+        <div class="col-lg-10">
+            {% block dashboard_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}
